@@ -60,7 +60,9 @@
       })
       .then(odpowiedz => odpowiedz.json())
       .then(dane=>{
-        wynikZapisu.textContent= `Zapisano na termin [ID:${dane.id}] (${dane.student_imie} ${dane.student_nazwisko})`
+        wynikZapisu.textContent= dane.blad
+        ? 'Termin nie istnieje lub jest zajety'
+        :`Zapisano na termin [ID:${dane.id}] (${dane.student_imie} ${dane.student_nazwisko})`
         });
     }
 
