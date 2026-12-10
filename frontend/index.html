@@ -11,6 +11,14 @@
   <h2>Terminy konsultacji:</h2>
   <ul id="terminy"></ul>
 
+  <h3>Zapisz sie na konsultacje</h3>
+  <input id="terminId" type="number" placeholder="ID terminu">
+  <input id="studentImie" placeholder="Imię studenta">
+  <input id="studentNazwisko" placeholder="Nazwisko studenta">
+  <input id="nrIndeksu" placeholder="Nr indeksu">
+  <button onclick="zapisz()">Zapisz</button>
+  <p id="wynikZapisu"></p>
+
 
   <h3>Dodaj prowadzącego</h3>
   <input id="imie" placeholder="Imię">
@@ -35,9 +43,26 @@
       .then(odpowiedz => odpowiedz.json())
       .then(dane => {
         document.getElementById('terminy').innerHTML = dane
-          .map(t => '<li>' + t.imie + ' ' + t.nazwisko + ' – ' + t.dzien + ' ' + t.godzina + ', sala ' + t.sala + '</li>')
-          .join('');
+          .map(t => {
+          const status = t.nr_indeksu
+          ? `ZAJETY (${t.student_imie} ${t.student_nazwisko}, nr ${t.nr_indeksu})`
+          : 'WOLNY';
+        return `<li>[ID: ${t.id}] ${t.imie} ${t.nazwisko} - ${t.dzien} ${t.godzina}, sala ${t.sala} | <b>${status}</b></li>`;
+      })
+      .join('');
       });
+
+    function zapisz(){
+      fetch('/api/terminy/' +terminId.value + '/zapisz', {
+        method: 'POST',
+        headers:{'Content-Type': 'application/json'},
+        body: JSON.stringify({ student_imie: studentImie.value, student_nazwisko: studentNazwisko.value, nr_indeksu: nrIndeksu.value})
+      })
+      .then(odpowiedz => odpowiedz.json())
+      .then(dane=>{
+        wynikZapisu.textContent= `Zapisano na termin [ID:${dane.id}] (${dane.student_imie} ${dane.student_nazwisko})`
+        });
+    }
 
     function dodaj() {
       fetch('/api/prowadzacy', {
